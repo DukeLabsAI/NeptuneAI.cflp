@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeptuneAI.cflp — Free Cursor-Following AI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #060913; color: #f8fafc; line-height: 1.6; padding: 18px; }
+    .container { max-width: 740px; margin: 0 auto; text-align: center; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 0 28px; border-bottom: 1px solid #1e293b; }
+    .logo { font-weight: 800; font-size: 1.2rem; color: #38bdf8; letter-spacing: 0.5px; }
+    .badge { display: inline-block; background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin: 24px 0 14px; }
+    h1 { font-size: 2.1rem; line-height: 1.2; margin-bottom: 14px; background: linear-gradient(90deg, #ffffff, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    p.subtitle { color: #94a3b8; font-size: 1rem; margin-bottom: 24px; }
+    .btn { display: inline-block; background: #00d2ff; color: #060913; font-weight: 700; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-size: 0.95rem; margin: 6px; border: none; cursor: pointer; }
+    .btn-outline { background: transparent; color: #e2e8f0; border: 1px solid #334155; }
+
+    /* Interactive Simulator Box */
+    .sim-wrapper { background: #0b1120; border: 1px solid #1e293b; border-radius: 16px; padding: 18px; margin: 30px 0; text-align: left; }
+    .sim-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .sim-title { color: #38bdf8; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; }
+    .sim-status { font-size: 0.8rem; color: #94a3b8; background: #1e293b; padding: 4px 10px; border-radius: 6px; }
+    .screen { position: relative; background: #060913; border: 1px solid #334155; border-radius: 12px; height: 220px; padding: 16px; overflow: hidden; }
+    .mock-row { display: flex; justify-content: space-between; align-items: center; background: #0f172a; border: 1px solid #1e293b; padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; font-size: 0.88rem; }
+    .mock-tag { padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; background: #334155; color: #cbd5e1; transition: 0.3s; }
+    .mock-tag.done { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .cursor { position: absolute; width: 18px; height: 18px; background: #00d2ff; border: 2px solid #ffffff; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); top: 180px; left: 30px; transition: all 0.6s ease; box-shadow: 0 0 12px #00d2ff; pointer-events: none; }
+    .sim-controls { margin-top: 12px; display: flex; gap: 10px; }
+    .sim-btn { background: #1e293b; color: #f8fafc; border: 1px solid #38bdf8; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .sim-btn.active { background: #00d2ff; color: #060913; }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 24px; text-align: left; }
+    .card { background: #0f172a; border: 1px solid #1e293b; padding: 18px; border-radius: 12px; }
+    .card h3 { color: #38bdf8; margin-bottom: 6px; font-size: 1.05rem; }
+    .card p { color: #94a3b8; font-size: 0.92rem; }
+    footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid #1e293b; color: #64748b; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <div class="logo">NeptuneAI.cflp</div>
+      <div style="font-size: 0.8rem; color: #94a3b8;">GNU GPLv3 • Free Forever</div>
+    </nav>
+
+    <div class="badge">100% Free • Zero Subscriptions • Open Source</div>
+    <h1>Teach Your Computer Once. Let Neptune Do It Forever.</h1>
+    <p class="subtitle">NeptuneAI.cflp watches your mouse cursor, learns how you work privately on your own device, and automates repetitive tasks—completely free for humanity.</p>
+
+    <a href="#simulator" class="btn">Try Live Cursor Demo</a>
+    <a href="#manifesto" class="btn btn-outline">Our $0 Promise</a>
+
+    <!-- Interactive CFLP Demo -->
+    <div class="sim-wrapper" id="simulator">
+      <div class="sim-header">
+        <div class="sim-title">Live CFLP Simulation</div>
+        <div class="sim-status" id="statusText">Status: Ready</div>
+      </div>
+
+      <div class="screen" id="demoScreen">
+        <div class="mock-row">
+          <span>📄 Invoice_01.pdf</span>
+          <span class="mock-tag" id="tag1">Pending</span>
+        </div>
+        <div class="mock-row">
+          <span>📊 Client_Report.xlsx</span>
+          <span class="mock-tag" id="tag2">Pending</span>
+        </div>
+        <div class="mock-row">
+          <span>✉️ Weekly_Update.txt</span>
+          <span class="mock-tag" id="tag3">Pending</span>
+        </div>
+        <div class="cursor" id="aiCursor"></div>
+      </div>
+
+      <div class="sim-controls">
+        <button class="sim-btn active" onclick="runDemo()">▶ Run NeptuneAI.cflp</button>
+        <button class="sim-btn" onclick="resetDemo()">↺ Reset</button>
+      </div>
+    </div>
+
+    <div class="grid" id="manifesto">
+      <div class="card">
+        <h3>🚫 Zero Subscriptions Forever</h3>
+        <p>No monthly fees, no hidden trials, and no ads. Built to help everyday people save hours of boring work.</p>
+      </div>
+      <div class="card">
+        <h3>🔒 100% Private & Offline</h3>
+        <p>Your cursor recordings never leave your computer. No big tech servers spying on your screen.</p>
+      </div>
+      <div class="card">
+        <h3>🛡️ Protected by GNU GPLv3</h3>
+        <p>Open-source code that no corporation can ever buy and lock behind a paywall.</p>
+      </div>
+    </div>
+
+    <footer>
+      NeptuneAI.cflp — Created for everyone. Powered by the Cursor-Following Learning Protocol.
+    </footer>
+  </div>
+
+  <script>
+    function runDemo() {
+      const cursor = document.getElementById('aiCursor');
+      const status = document.getElementById('statusText');
+      resetDemo();
+
+      status.textContent = "Step 1: Watching & Learning (.cflp)...";
+      setTimeout(() => {
+        cursor.style.top = "28px";
+        cursor.style.left = "82%";
+      }, 200);
+
+      setTimeout(() => {
+        document.getElementById('tag1').textContent = "✓ Done";
+        document.getElementById('tag1').classList.add('done');
+        status.textContent = "Step 2: Neptune Taking Over...";
+        cursor.style.top = "82px";
+      }, 1000);
+
+      setTimeout(() => {
+        document.getElementById('tag2').textContent = "✓ Done";
+        document.getElementById('tag2').classList.add('done');
+        cursor.style.top = "136px";
+      }, 1700);
+
+      setTimeout(() => {
+        document.getElementById('tag3').textContent = "✓ Done";
+        document.getElementById('tag3').classList.add('done');
+        status.textContent = "Complete! Task Automated by CFLP.";
+      }, 2400);
+    }
+
+    function resetDemo() {
+      const cursor = document.getElementById('aiCursor');
+      document.getElementById('statusText').textContent = "Status: Ready";
+      cursor.style.top = "180px";
+      cursor.style.left = "30px";
+      ['tag1', 'tag2', 'tag3'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = "Pending";
+        el.classList.remove('done');
+      });
+    }
+  </script>
+</body>
+</html>
